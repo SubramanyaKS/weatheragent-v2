@@ -1,6 +1,10 @@
 from google.adk.agents.llm_agent import Agent
 
-from weather_agent.tools.weather_tools import get_coordinates,fetch_weather
+
+from weather_agent.tools.geocode_tools import get_coordinates
+from weather_agent.tools.weather_tools import fetch_weather
+
+# from weather_agent.src.tools.weather_tools import get_coordinates,fetch_weather
 
 root_agent = Agent(
     model='gemini-2.5-flash',
