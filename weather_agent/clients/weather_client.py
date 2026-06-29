@@ -1,7 +1,7 @@
 import requests
 from weather_agent.model.weather import WeatherReport
 from weather_agent.clients.http import session,DEFAULT_TIMEOUT
-from weather_agent.utils.helper import fetch_condition
+from weather_agent.utils.weather_codes import fetch_condition
 from weather_agent.utils.urls import construct_weather_url
 
 def weather_fetch(latitude: float, longitude: float)-> WeatherReport:

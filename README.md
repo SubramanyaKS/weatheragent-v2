@@ -4,24 +4,78 @@ WeatherAgent is an intelligent, multi-tool weather assistant built using Google'
 
 Instead of relying on hardcoded logic, this agent showcases true Agentic AI behavior by autonomously chaining separate utility tools to resolve a single user request. For example, if a user queries a location by its city name, the agent intelligently calls a geocoding tool to resolve the coordinates before executing the final weather payload tool.
 
+## 🚀 Features
+
+- 🌍 Convert city names into coordinates
+- 🌦️ Get real-time weather using Open-Meteo API
+- 🤖 Powered by Google ADK (Gemini model)
+- 🧠 Tool-based architecture (modular & scalable)
+- ⚡ Clean separation: tools, services, and clients
+- 🧾 Structured responses for consistent LLM output
+
+## 🏗️ Architecture
+
+```
+User
+  ↓
+ADK Agent (Gemini)
+  ↓
+Tools Layer
+  ├── get_coordinates()
+  └── fetch_weather()
+  ↓
+Service Layer
+  ├── geocode_services
+  └── weather_services
+  ↓
+Client Layer
+  ├── geocode_client (latlng API)
+  └── weather_client (Open-Meteo API)
+
+```
+
 ## 🏗️ Project Architecture
 
 The codebase follows the strict hierarchical directory layout expected by the Google ADK runtime parser:
 
 ```
-WeatherAgent/
+WeatherAgent-v2/
 │
 ├── .env                        # Local developer environment variables & API Keys
 ├── requirements.txt            # Python ecosystem dependencies
 ├── README.md                   # Project documentation
+├── .gitignore
 │
-└── weather_agent_app/          # Main application module wrapper
-    ├── __init__.py
-    ├── agent.py                # Root Agent Orchestrator (Exposed to the CLI)
+└── weather_agent/
     │
-    └── tools/                  # Python utility tools layer
-        ├── __init__.py
-        └── weather_tools.py    # Geocoding & Open-Meteo API integrations
+    ├── agent.py                  # root_agent (ADK entrypoint)
+    │
+    ├── tools/
+    │   ├── geocode_tools.py
+    │   └── weather_tools.py
+    │
+    ├── services/
+    │   ├── geocode_services.py
+    │   └── weather_services.py
+    │
+    ├── clients/
+    │   ├── http.py
+    │   ├── geocode_client.py
+    │   └── weather_client.py
+    │
+    ├── models/
+    │   ├── coordinates.py
+    │   └── weather.py
+    │
+    ├── prompts/
+    │   └── system_prompts.py
+    │
+    ├── utils/
+    │   └── weather_codes.py
+    │   └── urls.py
+    │   └── environment.py
+    │
+    └── .gitignore
 
 ```
 ## 🛠️ How It Works (Tool Chaining)
@@ -30,10 +84,23 @@ The agent uses a combination of two tools registered directly inside its LLM run
 
 - get_coordinates: Translates a string input (e.g., "Delhi") into exact geographic latitude and longitude points.
 
-- fetch_weather: Takes a specific `lat` and `lon` float parameter configuration and queries Open-Meteo to return real-time data conditions.
+- fetch_weather: Takes a specific `latitude` and `longitude` float parameter configuration and queries Open-Meteo to return real-time data conditions.
 
 Because Open-Meteo returns numeric World Meteorological Organization (WMO) codes natively, the agent parses the numbers through an internal mapping dictionary (`OPEN_METEO_WEATHER_CODES`) to seamlessly speak back clear, human-readable text conditions (e.g., "Overcast" or "Heavy Rain") to the end-user.
 
+Step 1: User asks a question
+```
+What is the weather in Mysuru?
+```
+Step 2: Agent decides tools
+```
+Calls get_coordinates("Mysuru")
+Gets latitude & longitude
+Calls fetch_weather(lat, lon)
+```
+Step 3: Response generation
+
+Agent converts structured data into natural language.
 
 ## 🚀 Local Quickstart Setup
 
@@ -42,8 +109,8 @@ You can develop, execute, and interact with this project 100% locally on your ma
 ### 1. Clone the Repository & Install Dependencies
 
 ```
-git clone https://github.com/SubramanyaKS/WeatherAgent.git
-cd WeatherAgent
+git clone https://github.com/SubramanyaKS/WeatherAgent-v2.git
+cd WeatherAgent-v2
 pip install -r requirements.txt
 
 ```
@@ -69,6 +136,24 @@ GOOGLE_API_KEY="AIzaSyYourActualKeyHere..."
 ADK_TRIGGER_MAX_RETRIES=5
 ADK_TRIGGER_RETRY_BASE_DELAY=2.0
 ADK_TRIGGER_RETRY_MAX_DELAY=30.0
+
+#Weather and geocoding API link
+WEATHER_API_LINK=https://api.open-meteo.com/v1/forecast
+COORDINATE_API_LINK=https://api.latlng.work/api
+```
+**Note**: Feel free to use any Weather API.
+
+### 4. Run the Agent
+Depending on your ADK setup:
+
+```
+adk run weather_agent
+
+```
+or:
+```
+python -m weather_agent.agent
+
 ```
 
 ### 3. Launch the Local Development UI
@@ -86,3 +171,4 @@ This boots up a local server instance (typically at http://localhost:8000). You 
 - Session Preference Memory: Implementing ADK context scrapers to remember user-specific temperature preferences (Celsius vs. Fahrenheit) across chat rotations.
 
 - Evaluation Pipelines: Hooking up automated evaluation frameworks to test accuracy and detect tool selection degradation.
+
