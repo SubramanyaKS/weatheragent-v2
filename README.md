@@ -1,17 +1,19 @@
 # WeatherAgent 🌩️🤖
 
-WeatherAgent is an intelligent, multi-tool weather assistant built using Google's Agent Development Kit (ADK) and powered by Gemini 2.5 Flash.
+WeatherAgent is an intelligent, Multi-Agent Orchestration System built using Google's Agent Development Kit (ADK) and powered by Gemini 2.5 Flash.
 
-Instead of relying on hardcoded logic, this agent showcases true Agentic AI behavior by autonomously chaining separate utility tools to resolve a single user request. For example, if a user queries a location by its city name, the agent intelligently calls a geocoding tool to resolve the coordinates before executing the final weather payload tool.
+Instead of relying on a single agent running multiple tools, this project showcases advanced Agentic AI behavior by dividing responsibilities among a team of specialized sub-agents. A primary supervisor agent (root_agent) acts as an orchestra conductor, dynamically analyzing user requests and executing seamless handoffs between specialized worker agents to resolve complex, multi-step travel and weather queries.
 
 ## 🚀 Features
+- 🤝 **Multi-Agent Hierarchy:** Scalable design separating architectural roles (Orchestrator vs. Specialists).
 
-- 🌍 Convert city names into coordinates
-- 🌦️ Get real-time weather using Open-Meteo API
-- 🤖 Powered by Google ADK (Gemini model)
-- 🧠 Tool-based architecture (modular & scalable)
-- ⚡ Clean separation: tools, services, and clients
-- 🧾 Structured responses for consistent LLM output
+- 🌍 **Autonomous Coordination:** coordinate_agent translates raw city names into latitude and longitude coordinates.
+
+- 🌦️ **Isolated Environment Execution:** weather_agent focuses strictly on consuming geographic telemetry via the Open-Meteo API.
+
+- 🔄 **State-Aware Handoffs:** Employs ADK's native transfer_to_agent protocol to forward conversation context dynamically between sub-agents.
+
+- 🧱 **Telemetry & Performance Monitoring:** Native OpenTelemetry integration tracking execution latency and token usage.
 
 ## 🏗️ Architecture
 
@@ -68,7 +70,7 @@ WeatherAgent-v2/
     │   └── weather.py
     │
     ├── prompts/
-    │   └── system_prompts.py
+    │   └── root_prompts.py
     │
     ├── utils/
     │   └── weather_codes.py
@@ -78,29 +80,35 @@ WeatherAgent-v2/
     └── .gitignore
 
 ```
-## 🛠️ How It Works (Tool Chaining)
+## 🛠️ How It Works (Multi-Agent Handoff Flow)
+The system breaks down a user request by passing the conversational context along a structured multi-agent graph:
 
-The agent uses a combination of two tools registered directly inside its LLM runtime execution graph:
+- root_agent (The Supervisor): Receives the initial query, evaluates the available sub-agent descriptions, and routes the task to the appropriate specialist.
 
-- get_coordinates: Translates a string input (e.g., "Delhi") into exact geographic latitude and longitude points.
+- coordinate_agent (The Geocoder): Invokes the get_coordinates tool to resolve city names into raw geographical data points, then triggers a handoff.
 
-- fetch_weather: Takes a specific `latitude` and `longitude` float parameter configuration and queries Open-Meteo to return real-time data conditions.
+- weather_agent (The Meteorologist): Receives the coordinates, invokes the fetch_weather tool, parses numeric WMO codes into human-readable text conditions via an internal dictionary, and returns the final answer.
 
-Because Open-Meteo returns numeric World Meteorological Organization (WMO) codes natively, the agent parses the numbers through an internal mapping dictionary (`OPEN_METEO_WEATHER_CODES`) to seamlessly speak back clear, human-readable text conditions (e.g., "Overcast" or "Heavy Rain") to the end-user.
+### Execution Blueprint
 
-Step 1: User asks a question
+Step 1: User Query Input
 ```
 What is the weather in Mysuru?
 ```
-Step 2: Agent decides tools
+Step 2: Orchestration & Specialist Handoff Graph
 ```
-Calls get_coordinates("Mysuru")
-Gets latitude & longitude
-Calls fetch_weather(lat, lon)
+[root_agent] ──► transfer_to_agent("coordinate_agent")
+                        │
+                        └──► Run: get_coordinates("Mysuru")
+                                  │
+                                  └──► transfer_to_agent("weather_agent")
+                                            │
+                                            └──► Run: fetch_weather(lattitude, longitude)
 ```
-Step 3: Response generation
-
-Agent converts structured data into natural language.
+Step 3: Response Generation
+```
+🤖 WeatherAgent: "The current weather in Mysuru is 23.2°C with light intensity drizzle..."
+```
 
 ## 🚀 Local Quickstart Setup
 

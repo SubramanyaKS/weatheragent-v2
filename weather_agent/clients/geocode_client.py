@@ -24,8 +24,8 @@ def geocode_fetch(city_name: str):
         properties = feature.get("properties", {})
 
         return Coordinates(
-        latitude=float(coordinates[0]),
-        longitude=float(coordinates[1]),
+        latitude=float(coordinates[1]),
+        longitude=float(coordinates[0]),
         city=properties.get("name", city_name),
     )
 

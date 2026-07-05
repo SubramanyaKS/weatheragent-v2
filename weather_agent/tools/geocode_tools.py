@@ -6,7 +6,7 @@ def get_coordinates(city_name: str) -> Coordinates:
     """
     Look up the latitude and longitude for a city.
 
-    Use this tool when a user provides a city or place name and
+    Use this tool when a user provides a city name and
     geographic coordinates are needed for another tool, such as
     retrieving weather information.
 
